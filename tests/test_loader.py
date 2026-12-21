@@ -32,3 +32,19 @@ def test_cuda_toolkit_only_for_overridden_library_dirs(monkeypatch, tmp_path):
         toolkit / "bin",
         toolkit / "bin" / "x64",
     ]
+
+
+@pytest.mark.parametrize(
+    "platform, stem, expected",
+    [
+        ("win32", "nemo_speech_asr_c", ["nemo_speech_asr_c-3.dll", "nemo_speech_asr_c.dll"]),
+        ("win32", "nemo_speech_tts", ["nemo_speech_tts.dll"]),
+        ("darwin", "nemo_speech_asr_c", ["libnemo_speech_asr_c.3.dylib", "libnemo_speech_asr_c.dylib"]),
+        ("darwin", "nemo_speech_tts", ["libnemo_speech_tts.1.dylib", "libnemo_speech_tts.dylib"]),
+        ("linux", "nemo_speech_asr_c", ["libnemo_speech_asr_c.so.3", "libnemo_speech_asr_c.so"]),
+        ("linux", "nemo_speech_nmt_c", ["libnemo_speech_nmt_c.so.1", "libnemo_speech_nmt_c.so"]),
+    ],
+)
+def test_candidate_names_follow_soversion(monkeypatch, platform, stem, expected):
+    monkeypatch.setattr(_loader.sys, "platform", platform)
+    assert _loader._candidate_names(stem) == expected

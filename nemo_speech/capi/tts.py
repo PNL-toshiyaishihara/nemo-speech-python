@@ -73,7 +73,7 @@ class nemo_speech_tts_runtime_config(SizedStructure):
     _fields_ = [
         ("size", c_size_t),
         ("speaker", c_int32),
-        ("threads", c_int32),  # 0 = min(8, hardware threads)
+        ("threads", c_int32),  # CPU thread limit (default 8, 0 = all detected hardware threads)
         ("codec_threads", c_int32),  # 0 = threads
         ("seed", c_int32),
         ("steps", c_int32),
@@ -109,6 +109,7 @@ class nemo_speech_tts_synthesizer_config(SizedStructure):
         ("runtime", POINTER(nemo_speech_tts_runtime_config)),
         ("default_language_code", c_char_p),  # NULL/"" = en-US
         ("default_voice_name", c_char_p),  # speaker name, model.name, or index
+        ("max_batch_size", c_int32),  # concurrent requests sharing decoder steps; 0 or 1 = off
     ]
 
 

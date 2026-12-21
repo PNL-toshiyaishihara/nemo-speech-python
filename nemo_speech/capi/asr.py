@@ -151,6 +151,8 @@ class nemo_speech_asr_salm_config(SizedStructure):
         ("encoder_path", c_char_p),  # NULL/"" = the encoder file the decoder names
         ("max_sequences", c_int32),  # <= 0 = default
         ("mtp_draft", c_int32),  # 0 disables MTP; < 0 = default
+        ("n_cpu_moe", c_int32),  # decoder blocks with MoE experts on CPU; <= 0 = all on GPU
+        ("batched", c_int32),  # 1 = batched CUDA, 0 = upstream llama.cpp, < 0 = default (1)
     ]
 
 
@@ -186,7 +188,7 @@ class nemo_speech_asr_recognition_options(SizedStructure):
     _fields_ = [
         ("size", c_size_t),
         ("request_id", c_char_p),
-        ("language_code", c_char_p),  # NULL/"" = auto/default
+        ("language_code", c_char_p),  # prompt selection; Canary requires an explicit language
         ("interim_results", c_bool),
         ("enable_word_time_offsets", c_bool),
         ("enable_automatic_punctuation", c_bool),
@@ -198,6 +200,7 @@ class nemo_speech_asr_recognition_options(SizedStructure):
         ("max_alternatives", c_int32),  # <= 1 = 1-best
         ("enable_speaker_diarization", c_bool),
         ("max_speaker_count", c_int32),
+        ("target_language", c_char_p),  # speech translation target (Canary); NULL/"" = transcribe
     ]
 
 

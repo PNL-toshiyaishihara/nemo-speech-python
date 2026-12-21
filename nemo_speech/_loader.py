@@ -24,12 +24,23 @@ def library_dir() -> pathlib.Path:
     return pathlib.Path(override) if override else _PACKAGE_LIB_DIR
 
 
+# Expected C ABI SOVERSION for each library (see upstream src/*/CMakeLists.txt).
+# Matching the version explicitly avoids loading an older ABI from
+# NEMO_SPEECH_LIB_PATH.
+_SOVERSIONS = {
+    "nemo_speech_asr_c": 3,
+}
+
+
 def _candidate_names(stem: str) -> list[str]:
+    soversion = _SOVERSIONS.get(stem, 1)
     if sys.platform == "win32":
+        if soversion > 1:
+            return [f"{stem}-{soversion}.dll", f"{stem}.dll"]
         return [f"{stem}.dll"]
     if sys.platform == "darwin":
-        return [f"lib{stem}.1.dylib", f"lib{stem}.dylib"]
-    return [f"lib{stem}.so.1", f"lib{stem}.so"]
+        return [f"lib{stem}.{soversion}.dylib", f"lib{stem}.dylib"]
+    return [f"lib{stem}.so.{soversion}", f"lib{stem}.so"]
 
 
 def _dll_directories(directory: pathlib.Path, overridden: bool) -> list:
