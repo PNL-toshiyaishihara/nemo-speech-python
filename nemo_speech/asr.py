@@ -141,6 +141,7 @@ class _RequestOptions:
         self,
         *,
         language: Optional[str] = None,
+        target_language: Optional[str] = None,
         word_timestamps: bool = False,
         punctuation: bool = False,
         verbatim: bool = False,
@@ -155,6 +156,7 @@ class _RequestOptions:
         o = C.nemo_speech_asr_recognition_options_default()
         o.request_id = request_id.encode() if request_id else None
         o.language_code = language.encode() if language else None
+        o.target_language = target_language.encode() if target_language else None
         o.interim_results = interim_results
         o.enable_word_time_offsets = word_timestamps
         o.enable_automatic_punctuation = punctuation
@@ -354,6 +356,7 @@ class Recognizer:
         sample_rate: int = 0,
         *,
         language: Optional[str] = None,
+        target_language: Optional[str] = None,
         word_timestamps: bool = False,
         punctuation: bool = False,
         verbatim: bool = False,
@@ -369,12 +372,16 @@ class Recognizer:
             audio: Mono samples (float in [-1, 1] or integer PCM).
             sample_rate: 8-96 kHz input is resampled internally; 0 means the
                 samples are already at the model rate.
+            language: Source language code (Canary requires an explicit code).
+            target_language: Speech translation target language code for models
+                that translate natively (Canary); ``None`` transcribes.
         """
         samples = as_mono_f32(audio)
         if samples.size == 0:
             raise ValueError("audio is empty")
         options = _RequestOptions(
             language=language,
+            target_language=target_language,
             word_timestamps=word_timestamps,
             punctuation=punctuation,
             verbatim=verbatim,
@@ -409,6 +416,7 @@ class Recognizer:
         self,
         *,
         language: Optional[str] = None,
+        target_language: Optional[str] = None,
         word_timestamps: bool = False,
         punctuation: bool = False,
         verbatim: bool = False,
@@ -425,6 +433,7 @@ class Recognizer:
         """
         options = _RequestOptions(
             language=language,
+            target_language=target_language,
             word_timestamps=word_timestamps,
             punctuation=punctuation,
             verbatim=verbatim,
